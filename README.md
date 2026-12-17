@@ -2,6 +2,8 @@
 
 A Notepad replacement for Windows 10. It sits in the system tray, and **Win+N** brings it up or hides it.
 
+Windows 11 uses win n so change it in the main js
+
 ## Run it
 
 ```
