@@ -195,7 +195,7 @@ function createTray() {
   tray = new Tray(path.join(__dirname, 'assets', 'icon.png'));
   tray.setToolTip('Notepad (Win+N)');
   const refresh = () => {
-    const startup = app.getLoginItemSettings().openAtLogin;
+    const startup = getStartup();
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: 'Show Notepad', click: showWindow },
       { label: 'Theme Settings…', click: () => { showWindow(); send('settings'); } },
@@ -211,8 +211,7 @@ function createTray() {
         type: 'checkbox',
         checked: startup,
         click: (i) => {
-          app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] });
-          refresh();
+          setStartup(i.checked);
         },
       },
       { type: 'separator' },
@@ -225,6 +224,33 @@ function createTray() {
 }
 
 let refreshTray = () => {};
+
+/* ---------- start with Windows ---------- */
+
+// A built .exe can launch itself. With `npm start`, Windows has to launch
+// electron.exe *and* point it at this folder, or plain Electron opens instead.
+function loginItemOptions() {
+  return {
+    path: process.execPath,
+    args: app.isPackaged ? ['--hidden'] : [app.getAppPath(), '--hidden'],
+  };
+}
+
+function getStartup() {
+  return app.getLoginItemSettings(loginItemOptions()).openAtLogin;
+}
+
+function setStartup(on) {
+  app.setLoginItemSettings({ openAtLogin: !!on, ...loginItemOptions() });
+  const now = getStartup();
+  debugLog('startup', `on=${now}`, `path=${process.execPath}`);
+  refreshTray();
+  send('startupState', now);
+  return now;
+}
+
+ipcMain.handle('app:getStartup', () => getStartup());
+ipcMain.handle('app:setStartup', (_e, on) => setStartup(on));
 
 function setAlwaysOnTop(on) {
   if (!win) return false;

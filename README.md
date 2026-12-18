@@ -35,7 +35,8 @@ There's no title bar and no taskbar button. Notepad lives in the tray and on **W
 - To move the window with the mouse, drag the **TABS** header at the top of the sidebar. Double-click it to maximize or restore. Drag any edge to resize.
 - Right-click in the text for Undo / Redo / Cut / Copy / Paste / Select All.
 - Use **Exit** in the menu or **Quit** in the tray to quit.
-- Tray menu: Show, Theme Settings, Always on Top, **Start with Windows** (starts hidden), Quit.
+- **Start with Windows**: turn it on in Theme Settings → Behavior, the ⋯ menu, or the tray menu. Notepad then launches hidden at login, so Win+N works straight away. It works both from `npm start` and from a built .exe. If you switch between the two, toggle it off and on once so it points at the right one.
+- Tray menu: Show, Theme Settings, Always on Top, Start with Windows, Quit.
 
 ### Tabs & folders (sidebar on the right)
 - **Ctrl+N** opens a new tab. New tabs take the lowest free "Untitled" number, so if no other untitled tabs are open, the new one is Untitled 1 again. **Ctrl+W** closes the tab. **Ctrl+Tab / Ctrl+Shift+Tab** switch tabs. **Ctrl+B** shows or hides the sidebar.

@@ -26,6 +26,7 @@ const DEFAULTS = {
   schemes: [],
 };
 const SCHEME_SLOTS = 6;
+let startupOn = false; // "Start with Windows" lives in the Windows registry, not in settings
 
 // How much each layer follows the opacity slider (1 = fully, 0 = not at all).
 // The editor background fades fully; bars and text stay more solid.
@@ -673,6 +674,7 @@ function applyOpacity() {
 function syncSettingsForm() {
   $('setHideOnBlur').checked = settings.hideOnBlur;
   $('setAutoSave').checked = settings.autoSave;
+  $('setStartup').checked = startupOn;
   $('setOpacity').value = settings.opacity;
   $('opacityVal').textContent = `${settings.opacity}%`;
   for (const [key, input] of Object.entries(colorInputs)) {
@@ -757,6 +759,7 @@ $('setReset').addEventListener('click', () => {
 $('setClose').addEventListener('click', closeSettings);
 $('setHideOnBlur').addEventListener('change', (e) => { settings.hideOnBlur = e.target.checked; applySettings(); scheduleSave(); });
 $('setAutoSave').addEventListener('change', (e) => { settings.autoSave = e.target.checked; scheduleSave(); });
+$('setStartup').addEventListener('change', (e) => actions.setStartup(e.target.checked));
 settingsPanel.addEventListener('mousedown', (e) => { if (e.target === settingsPanel) closeSettings(); });
 
 /* ---------- custom scheme slots ---------- */
@@ -970,6 +973,12 @@ const actions = {
     scheduleSave();
   },
   devTools: () => window.api.devTools(),
+  setStartup: async (on) => actions.startupState(await window.api.setStartup(on)),
+  toggleStartup: () => actions.setStartup(!startupOn),
+  startupState: (on) => {
+    startupOn = !!on;
+    $('setStartup').checked = startupOn;
+  },
   settings: openSettings,
   hide: () => window.api.hide(),
   maxState: (on) => document.body.classList.toggle('maximized', !!on),
@@ -1023,6 +1032,7 @@ const MENUS = [
     '-',
     { label: 'Theme Settings…', key: 'Ctrl+,', action: 'settings' },
     { label: 'Always on Top', key: 'Ctrl+T', action: 'alwaysOnTop', checked: () => settings.alwaysOnTop },
+    { label: 'Start with Windows', action: 'toggleStartup', checked: () => startupOn },
     { label: 'Developer Tools', key: 'Ctrl+Shift+I', action: 'devTools' },
   ] },
 ];
@@ -1198,6 +1208,7 @@ async function init() {
   normalizeSchemes();
   applySettings();
   actions.aotState(await window.api.setAlwaysOnTop(settings.alwaysOnTop));
+  try { actions.startupState(await window.api.getStartup()); } catch {}
   renderSidebar();
   activate((tabs.find((t) => t.id === s?.activeId) || tabs[0]).id);
   window.api.ready();

@@ -31,6 +31,8 @@ contextBridge.exposeInMainWorld('api', {
   editRole: (role) => ipcRenderer.send('edit:role', role),
   ready: () => ipcRenderer.send('renderer:ready'),
   quit: () => ipcRenderer.send('app:quit'),
+  getStartup: () => ipcRenderer.invoke('app:getStartup'),
+  setStartup: (on) => ipcRenderer.invoke('app:setStartup', on),
 
   onMenu: (cb) => ipcRenderer.on('menu', (_e, action, arg) => cb(action, arg)),
 });
